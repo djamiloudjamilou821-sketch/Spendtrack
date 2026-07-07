@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { formatMoney, monthKey, monthLabel } from '../lib/utils'
 import { PieChart, Pie, Cell, ResponsiveContainer, LineChart, Line, XAxis, Tooltip } from 'recharts'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Download } from 'lucide-react'
 import { useAppStore } from '../stores/appStore'
+import { usePWA } from '../hooks/usePWA'
 
 type Tx = {
   id: string
@@ -17,6 +18,7 @@ type Tx = {
 
 export function Dashboard() {
   const currency = useAppStore((state) => state.currency)
+  const { installPrompt, isInstalled, install } = usePWA()
 
   const monthStart = monthKey()
   const sixMonthsAgo = new Date()
@@ -70,7 +72,23 @@ export function Dashboard() {
   return (
     <div className="mx-auto max-w-md px-5 pt-8 pb-28">
       <header className="mb-6">
-        <p className="text-xs uppercase tracking-wider" style={{ color: 'var(--color-text-secondary)' }}>{monthLabel()}</p>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs uppercase tracking-wider" style={{ color: 'var(--color-text-secondary)' }}>
+            {monthLabel()}
+          </p>
+          
+          {installPrompt && !isInstalled && (
+            <button
+              onClick={install}
+              className="flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-full transition-all active:scale-95"
+              style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-bg)' }}
+            >
+              <Download className="h-3 w-3" />
+              Install App
+            </button>
+          )}
+        </div>
+        
         <p className="mt-1 text-sm" style={{ color: 'var(--color-text-secondary)' }}>Spent this month</p>
         <h1 className="mt-1 text-5xl font-bold tracking-tight tabular-nums" style={{ color: 'var(--color-text-primary)' }}>
           {formatMoney(monthTotal, currency)}
@@ -136,7 +154,7 @@ export function Dashboard() {
       <section className="mt-4">
         <div className="mb-2 flex items-center justify-between px-1">
           <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Recent</h2>
-          <Link to="/transactions" className="flex items-center gap-0.5 text-xs font-medium" style={{ color: 'var(--color-accent)' }}>
+          <Link to="/transactions" className="flex items-center gap-0.5 text-xs font-medium transition-opacity hover:opacity-80" style={{ color: 'var(--color-accent)' }}>
             See all <ArrowUpRight className="h-3 w-3" />
           </Link>
         </div>
